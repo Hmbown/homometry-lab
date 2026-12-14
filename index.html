@@ -1,159 +1,534 @@
 <!doctype html>
 <html lang="en">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Homometry Lab · The switch experiment</title>
-<style>
-*{box-sizing:border-box}
-:root{color-scheme:dark;--cream:#fffbee;--hint:#b5c8d0;--line:#314755;--mint:#79f3d4;--gold:#ffda76;--red:#ff977d}
-body{margin:0;background:#091923;color:var(--cream);font:17px/1.5 system-ui,sans-serif}
-main{max-width:1000px;margin:auto;padding:22px clamp(17px,4vw,40px) 54px}
-header,nav,.row,.controls{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-header,.controls{justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:16px}
-header strong{letter-spacing:-.04em;font-size:21px}
-header strong::before{content:'●  ●  ●';color:var(--mint);font-size:13px;letter-spacing:3px;vertical-align:3px;margin-right:12px}
-h1,h2{font:normal clamp(35px,5.4vw,62px)/1.09 Georgia,serif;letter-spacing:-.035em;margin:30px 0 12px}
-h2{font-size:30px}
-p{max-width:750px;margin:12px 0 22px;color:var(--hint)}
-button,select{font:inherit;background:none;color:inherit;cursor:pointer;border:1px solid #557180;padding:8px 13px;border-radius:8px}
-select{background:#102832}
-button:hover,select:hover{border-color:var(--mint)}
-button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
-button[role=switch]{display:inline-flex;align-items:center;gap:8px;font-variant-numeric:tabular-nums}
-button[role=switch]::before{content:'';display:block;width:37px;height:20px;border:1px solid var(--hint);border-radius:20px;background:radial-gradient(circle at 10px 50%,var(--hint) 0 6px,transparent 7px)}
-button[aria-checked=true]::before{border-color:var(--mint);background:radial-gradient(circle at 25px 50%,var(--mint) 0 6px,transparent 7px)}
-#board{width:100%;display:block;overflow:visible;margin:13px 0}
-#out{border-block:1px solid var(--line);padding:17px 0;color:var(--mint);font-weight:600}
-#distances{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
-#distances button{padding:6px 11px;min-width:42px;font:16px/1.55 ui-monospace,monospace}
-#distances [aria-pressed=true]{background:var(--gold);color:#091923;border-color:var(--gold)}
-a{color:var(--mint);text-underline-offset:4px}
-small{color:var(--hint)}
-#note{color:var(--gold);margin:16px 0 36px}
-nav{border-top:1px solid var(--line);padding-top:22px}
-@media(max-width:620px){body{font-size:16px}.row{gap:7px}button{padding:8px 11px}.controls{align-items:start;flex-direction:column}}
-</style>
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2307131b'/%3E%3Ccircle cx='18' cy='32' r='7' fill='%23ff8e72'/%3E%3Ccircle cx='32' cy='32' r='7' fill='%23f6cf65'/%3E%3Ccircle cx='46' cy='32' r='7' fill='%236be8cb'/%3E%3C/svg%3E">
+<title>Homometry Lab</title>
+<meta name="description" content="An interactive lab on homometry: how two different shapes can share every pairwise distance, why an ear beats an X-ray detector, and what happens when even triangles tie.">
+<link rel="stylesheet" href="lab/style.css">
+</head>
+<body>
+
+<header class="site-header" id="site-header">
+  <div class="header-inner">
+    <a class="brand" href="#sticks" id="brand-link">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span data-i18n="brand">Homometry Lab</span>
+    </a>
+    <nav class="nav-links" aria-label="Sections">
+      <a href="#sticks" data-i18n="navSticks">Six sticks</a>
+      <a href="#ear" data-i18n="navEar">Ear and X-ray</a>
+      <a href="#history" data-i18n="navHistory">Four fields</a>
+      <a href="#switches" data-i18n="navSwitches">Switches</a>
+      <a href="#triangles" data-i18n="navTriangles">When triangles tie</a>
+      <a href="#watch" data-i18n="navWatch">Films and evidence</a>
+    </nav>
+    <div class="header-controls">
+      <button type="button" class="icon-toggle" id="mute-btn" aria-pressed="false" data-i18n="soundOn">Sound on</button>
+      <button type="button" class="icon-toggle" id="lang-btn" lang="zh-Hans">简体中文</button>
+    </div>
+  </div>
+</header>
+
 <main>
-<header><strong>Homometry Lab</strong><button id="language" lang="zh-Hans">简体中文</button></header>
-<h1 id="title"></h1>
-<p id="intro"></p>
-<div class="controls">
-<div id="switches" class="row"></div>
-<label><span id="size"></span> <select id="depth"></select></label>
-</div>
-<svg id="board" role="img" viewBox="0 0 940 285"></svg>
-<div role="status" id="out"></div>
-<h2 id="subtitle"></h2>
-<small id="explain"></small>
-<div id="distances"></div>
-<p id="note" aria-live="polite"></p>
-<nav id="links"></nav>
+  <!-- =======================================================
+       CHAMBER 1: HERO + LIVE SIX STICKS BENCH
+       ======================================================= -->
+  <section class="hero" id="sticks">
+    <div class="hero-head">
+      <h1 data-i18n="heroTitle">Six sticks. Two shapes.</h1>
+      <p class="hero-sub" data-i18n="heroSub">Take this four-cornered shape apart without bending a stick, and the exact same six lengths snap together into a different shape.</p>
+    </div>
+
+    <div class="sticks-stage">
+      <div class="sticks-layout">
+        <div class="sticks-canvas-wrap">
+          <svg id="sticks-svg" viewBox="0 0 640 460" role="img" aria-label="Four points on a twelve-position circle joined by six sticks of different lengths"></svg>
+        </div>
+
+        <div class="sticks-panel">
+          <p class="sticks-caption" id="sticks-say" aria-live="polite"></p>
+          <table class="sticks-legend">
+            <thead>
+              <tr>
+                <th data-i18n="thStick">Stick</th>
+                <th data-i18n="thSpan">Steps</th>
+                <th data-i18n="thInA">In A</th>
+                <th data-i18n="thInB">In B</th>
+              </tr>
+            </thead>
+            <tbody id="sticks-rows"></tbody>
+          </table>
+          <p class="small-note" data-i18n="sticksHoverHint">Hover or tap any row to trace that stick in both shapes.</p>
+        </div>
+      </div>
+
+      <div class="sticks-bar">
+        <div class="segmented" role="group" id="sticks-mode" aria-label="Shape state">
+          <button type="button" data-state="a" aria-pressed="true" data-i18n="shapeA">Shape A</button>
+          <button type="button" data-state="apart" aria-pressed="false" data-i18n="takeApart">Take apart</button>
+          <button type="button" data-state="b" aria-pressed="false" data-i18n="shapeB">Shape B</button>
+          <button type="button" data-state="overlay" aria-pressed="false" data-i18n="overlayAB">Compare A and B</button>
+        </div>
+        <div class="sticks-actions">
+          <button type="button" class="primary-btn" id="sticks-play-both" data-i18n="hearBoth">Hear both shapes</button>
+          <button type="button" class="quiet-link-btn" id="print-btn" data-i18n="printSticks">Print cutout sticks</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =======================================================
+       CHAMBER 2: YOUR EAR BEATS AN X-RAY DETECTOR
+       ======================================================= -->
+  <section class="chapter" id="ear">
+    <div class="chapter-intro">
+      <h2 data-i18n="earTitle">Your ear catches what an X-ray misses</h2>
+      <p data-i18n="earIntro">Place an identical atom at each corner and repeat the 12-step row into a model crystal. An X-ray diffraction detector only sees pairwise distances, so A and B leave identical bright spots. Put a piano key under each site instead: only B closes three sticks into a C minor chord.</p>
+    </div>
+
+    <div class="instrument-grid">
+      <!-- Left bench: interactive clock, piano, rhythm loop, crystal strip -->
+      <div class="bench-pane" id="instrument-bench">
+        <div class="pane-top">
+          <div class="segmented" role="group" id="preset-bar" aria-label="Arrangement preset">
+            <button type="button" data-preset="a" aria-pressed="true" data-i18n="rowA">Row A</button>
+            <button type="button" data-preset="b" aria-pressed="false" data-i18n="rowB">Row B</button>
+          </div>
+          <div class="segmented" role="group" id="audio-mode" aria-label="Sound view">
+            <button type="button" data-mode="piano" aria-pressed="true" data-i18n="modePiano">Piano</button>
+            <button type="button" data-mode="rhythm" aria-pressed="false" data-i18n="modeRhythm">Rhythm</button>
+          </div>
+        </div>
+
+        <div class="clock-box" id="clock-box" role="group" aria-label="Twelve sites around the octave">
+          <svg viewBox="0 0 360 360" aria-hidden="true">
+            <circle cx="180" cy="180" r="146" fill="none" stroke="rgba(182,214,224,0.22)" stroke-width="2"></circle>
+            <g id="clock-edges"></g>
+            <line id="clock-hand" x1="180" y1="180" x2="180" y2="46" stroke="#f6cf65" stroke-width="2.5" stroke-linecap="round" opacity="0"></line>
+            <circle id="clock-hub" cx="180" cy="180" r="4" fill="#f6cf65" opacity="0"></circle>
+          </svg>
+        </div>
+
+        <div class="piano-wrap" id="piano-wrap">
+          <div class="piano" id="piano-keys" role="group" aria-label="One octave piano keyboard"></div>
+        </div>
+
+        <div class="crystal-strip">
+          <div class="strip-track" id="crystal-strip" role="img" aria-label="Two repeating periods of the twelve-site crystal row"></div>
+          <p class="small-note" id="edit-hint" aria-live="polite"></p>
+        </div>
+
+        <div class="instrument-actions">
+          <button type="button" class="primary-btn" id="play-current" data-i18n="playChord">Play chord</button>
+          <button type="button" class="quiet-link-btn" id="lift-db" data-i18n="liftDb">Lift D♭ to hear C minor</button>
+        </div>
+      </div>
+
+      <!-- Right bench: live diffraction detector, peak 6 wave phase, 3-4-5 triangle -->
+      <div class="bench-pane analysis-stack">
+        <div class="analysis-block">
+          <div class="pane-top">
+            <h3 data-i18n="diffTitle">Simulated X-ray diffraction</h3>
+            <span class="score-text" id="diff-score" role="status"></span>
+          </div>
+          <div class="detector-spots" id="detector-spots" role="img" aria-label="Eleven simulated X-ray detector spots"></div>
+          <div class="peaks-chart" id="peaks-chart" role="img" aria-label="Diffraction intensity bars for orders 1 through 11"></div>
+          <p class="small-note" id="diff-explain"></p>
+
+          <div class="phase-box">
+            <svg id="wave-svg" viewBox="0 0 360 64" role="img" aria-label="Summed scattered wave at diffraction order 6"></svg>
+            <div class="phase-readout">
+              <span data-i18n="peak6Label">Order 6 wave sum</span>
+              <strong id="peak6-val"></strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="analysis-block">
+          <h3 data-i18n="triadTitle">Where the 3, 4, and 5 sticks meet</h3>
+          <p class="small-note" id="triad-explain"></p>
+          <div class="triad-callout">
+            <p class="triad-status" id="triad-status"></p>
+          </div>
+          <div class="forge-banner" id="forge-banner" role="status" aria-live="polite"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =======================================================
+       CHAMBER 3: FOUR FIELDS HIT THE SAME WALL
+       ======================================================= -->
+  <section class="chapter" id="history">
+    <h2 data-i18n="histTitle">Four fields hit the same wall</h2>
+    <p data-i18n="histLead">Whenever science tries to rebuild a hidden structure from pairwise distances alone, it runs into this exact blind spot. A distance list counts how often each gap occurs, and forgets which pairs share a corner.</p>
+
+    <div class="history-grid">
+      <article class="history-item">
+        <div class="history-year">1930</div>
+        <h3 data-i18n="h1Title">Crystals and bixbyite</h3>
+        <p data-i18n="h1Body">Linus Pauling and M. D. Shappell encounter distinct atomic arrangements in the mineral bixbyite that fit the same X-ray scattering data. In 1939, A. L. Patterson names this ambiguity homometry.</p>
+      </article>
+
+      <article class="history-item">
+        <div class="history-year">1955</div>
+        <h3 data-i18n="h2Title">Chords and the Z-relation</h3>
+        <p data-i18n="h2Body">Music theorists Milton Babbitt, Howard Hanson, and Allen Forte catalog chords by their pairwise intervals and discover non-equivalent twins with identical interval vectors. Music and crystallography do not formally connect the two until Callender and Hall in 2007.</p>
+      </article>
+
+      <article class="history-item">
+        <div class="history-year">1990s</div>
+        <h3 data-i18n="h3Title">DNA fragment mapping</h3>
+        <p data-i18n="h3Body">Cutting DNA strands with restriction enzymes yields a multiset of fragment lengths, known as the turnpike problem. Lemke, Skiena, and Smith show how homometric site maps produce identical gels.</p>
+      </article>
+
+      <article class="history-item">
+        <div class="history-year">2020s</div>
+        <h3 data-i18n="h4Title">AI force fields and cryo-EM</h3>
+        <p data-i18n="h4Body">Pozdnyakov et al. (2020) prove that standard 2- and 3-body atomic descriptors in machine-learning chemistry have exact homometric blind spots. Maffettone et al. (2024) show pair-distribution fitting fails on disordered materials without extra priors.</p>
+      </article>
+    </div>
+
+    <div class="honesty-aside">
+      <p data-i18n="histHonesty"><strong>A real-world caveat:</strong> exact homometry rarely fools routine single-crystal X-ray refinement today, because real crystals contain different chemical elements and rigid bonding geometry. The blind spot bites hardest where only distance histograms or low-order local summaries are available.</p>
+    </div>
+  </section>
+
+  <!-- =======================================================
+       CHAMBER 4: FLIP A SWITCH + FOUR CIRCLES TIE-BREAKER
+       ======================================================= -->
+  <section class="chapter" id="switches">
+    <div class="chapter-intro">
+      <h2 data-i18n="swTitle">Flip a switch, keep every distance</h2>
+      <p data-i18n="swIntro">Four dots give a pair of twins. Can ambiguity keep growing? In our signed-trinomial construction, each independent switch reverses one algebraic layer and doubles the number of look-alike rows without changing a single pairwise distance.</p>
+    </div>
+
+    <div class="switch-bench">
+      <div class="switch-controls">
+        <div class="switch-row" id="switch-buttons"></div>
+        <label class="size-picker">
+          <span data-i18n="dotsPerRow">Dots per row</span>
+          <select id="switch-depth"></select>
+        </label>
+      </div>
+
+      <svg id="switch-svg" viewBox="0 0 940 288" role="img" aria-label="Two homometric rows of dots with gold arcs marking pairs at the selected distance"></svg>
+
+      <div class="switch-readout">
+        <strong id="switch-status" role="status"></strong>
+        <span id="switch-gap-note" aria-live="polite"></span>
+      </div>
+
+      <p class="small-note" data-i18n="pickGapHint">Select any distance below. Gold arcs mark every pair that far apart in both rows.</p>
+      <div class="gap-strip" id="gap-strip"></div>
+
+      <!-- Integrated 4-circle triangle tie-breaker -->
+      <div class="circles-sub">
+        <div class="pane-top">
+          <div>
+            <h3 data-i18n="c4Title">Break a four-way tie with two triangles</h3>
+            <p class="small-note" data-i18n="c4Intro">Wrap the 17-dot, two-switch rows onto four 47-position circles. All 136 pair distances agree on every circle. Pick a hidden target and test two triangle counts.</p>
+          </div>
+          <button type="button" class="quiet-link-btn" id="c4-new" data-i18n="c4New">New hidden circle</button>
+        </div>
+
+        <div class="switch-row" style="margin-top: 12px;">
+          <button type="button" role="switch" id="c4-clue2" aria-checked="false"></button>
+          <button type="button" role="switch" id="c4-clue7" aria-checked="false"></button>
+        </div>
+
+        <div class="circles-grid" id="c4-board"></div>
+
+        <div class="switch-readout">
+          <strong id="c4-left" role="status"></strong>
+          <span id="c4-msg"></span>
+        </div>
+
+        <p class="small-note" style="margin-top: 14px;" data-i18n="c4Scope">Chaining 22 of these switches yields 4,194,304 arrangements of 768,398,401 points each, all sharing one distance list. On a straight line, our in-house proof shows two fixed triangle counts separate every depth of this family. Those counts are exact nine-digit integers computed from known coordinates, not experimental measurements.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- =======================================================
+       CHAMBER 5: WHEN EVEN EVERY TRIANGLE TIES
+       ======================================================= -->
+  <section class="chapter" id="triangles">
+    <div class="chapter-intro">
+      <h2 data-i18n="tieTitle">Even counting every triangle can fail</h2>
+      <p data-i18n="tieIntro">Triangles broke the four-dot chord and our entire Pell family. Does triple information always win? No. These two nine-dot circles on an 18-step ring match on all 36 pair distances and on every single one of their 84 triangles across all 27 triangle shapes.</p>
+    </div>
+
+    <div class="tie-bench">
+      <div class="tie-controls">
+        <div class="segmented" role="group" id="tie-mode" aria-label="Inspection order">
+          <button type="button" data-order="3" aria-pressed="true" data-i18n="tieOrder3">Inspect triangles (all 27 shapes)</button>
+          <button type="button" data-order="4" aria-pressed="false" data-i18n="tieOrder4">Inspect four-in-a-row</button>
+        </div>
+
+        <div class="tie-select-wrap" id="tie-shape-wrap">
+          <label for="tie-shape-select" data-i18n="tiePickShape">Triangle shape</label>
+          <select id="tie-shape-select"></select>
+        </div>
+      </div>
+
+      <div class="tie-stage">
+        <div class="tie-ring-col">
+          <svg id="tie-svg-a" viewBox="0 0 340 340" role="img" aria-label="First 9-dot circle on 18 positions"></svg>
+          <div class="tie-count-readout" id="tie-count-a"></div>
+          <p class="tie-sub num">A: 0, 1, 2, 3, 4, 6, 8, 14, 15</p>
+        </div>
+
+        <div class="tie-ring-col">
+          <svg id="tie-svg-b" viewBox="0 0 340 340" role="img" aria-label="Second 9-dot circle on 18 positions"></svg>
+          <div class="tie-count-readout" id="tie-count-b"></div>
+          <p class="tie-sub num">B: 0, 1, 2, 3, 5, 6, 7, 9, 13</p>
+        </div>
+      </div>
+
+      <div class="tie-verdict">
+        <p id="tie-verdict-text" aria-live="polite"></p>
+        <button type="button" class="primary-btn" id="tie-break-btn" data-i18n="tieBreakBtn">Test four-in-a-row</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- =======================================================
+       CHAMBER 6: WATCH THE FILMS & HONEST RESEARCH LEDGER
+       ======================================================= -->
+  <section class="chapter" id="watch">
+    <h2 data-i18n="watchTitle">Watch, verify, and test the claims</h2>
+
+    <div class="film-grid">
+      <div class="video-frame">
+        <video id="film-player" controls playsinline preload="none" poster="assets/poster-en.jpg" src="films/homometry-en-1080.mp4"></video>
+      </div>
+
+      <div class="film-meta">
+        <div class="segmented" role="group" id="film-picker" aria-label="Choose video cut">
+          <button type="button" data-clip="full" aria-pressed="true" data-i18n="clipFull">Full film (4m 46s)</button>
+          <button type="button" data-clip="switch" aria-pressed="false" data-i18n="clipSwitch">Switch clip (22s)</button>
+        </div>
+        <p id="film-desc"></p>
+        <p class="small-note" data-i18n="filmSwitchLangNote">Switching the page language above switches the film between English and Simplified Chinese.</p>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table class="ledger-table">
+        <thead>
+          <tr>
+            <th data-i18n="colClaim">Result</th>
+            <th data-i18n="colStatus">Status</th>
+            <th data-i18n="colScope">Honest scope</th>
+          </tr>
+        </thead>
+        <tbody id="ledger-body"></tbody>
+      </table>
+    </div>
+
+    <div class="lab-links" id="deep-links"></div>
+  </section>
 </main>
+
+<footer class="site-footer">
+  <p style="margin: 0;" data-i18n="footerDisclosure">AI tools assisted with the mathematics, code, verification, and presentation. Written proofs received internal adversarial reviews and have not undergone external peer review. We make no claim of historical priority.</p>
+</footer>
+
+<!-- Printable millimeter cutout sheet for the Six Sticks puzzle -->
+<section id="print-sheet" aria-hidden="true">
+  <h1 id="print-title">Six sticks, two shapes</h1>
+  <p id="print-instructions"></p>
+  <svg id="print-svg" viewBox="0 0 180 248"></svg>
+</section>
+
+<!-- Pure, DOM-free mathematics core (directly cross-checked by tests/test_lab.py and tests/test_interactive_space.py) -->
 <script id="math">
-// Each switch reflects a factor. The last factor is fixed to exclude
-// reflecting the entire drawing. A running sum applies the block of ones.
+// Each switch reflects a signed trinomial factor. The last factor is fixed to
+// exclude global reflection. A running sum applies the interval polynomial.
 function support(bits, word) {
-  let a=1, p=3, h=[1];
-  for (let j=0;j<=bits;j++) {
-    const shift=word & (1<<j) ? p-a : a;
-    const next=Array(h.length+p).fill(0);
-    h.forEach((n,k)=>{next[k]+=n; next[k+shift]-=n; next[k+p]+=n;});
-    h=next;
-    if(j<bits) [a,p]=[p,2*p+a];
+  let a = 1, p = 3, h = [1];
+  for (let j = 0; j <= bits; j++) {
+    const shift = word & (1 << j) ? p - a : a;
+    const next = Array(h.length + p).fill(0);
+    h.forEach((n, k) => {
+      next[k] += n;
+      next[k + shift] -= n;
+      next[k + p] += n;
+    });
+    h = next;
+    if (j < bits) [a, p] = [p, 2 * p + a];
   }
-  let sum=0;
-  const row=[];
-  for(let k=0;k<h.length+p-1;k++){
-    sum+=(h[k]||0)-(h[k-p]||0);
-    if(sum===1)row.push(k);
-    else if(sum!==0)throw Error('Invalid coefficient');
+  let sum = 0;
+  const row = [];
+  for (let k = 0; k < h.length + p - 1; k++) {
+    sum += (h[k] || 0) - (h[k - p] || 0);
+    if (sum === 1) row.push(k);
+    else if (sum !== 0) throw Error('Invalid coefficient');
   }
   return row;
 }
+
 function pairs(row) {
-  const table=new Map();
-  for(let i=0;i<row.length;i++)for(let j=i+1;j<row.length;j++){
-    const d=row[j]-row[i];
-    if(!table.has(d))table.set(d,[]);
-    table.get(d).push([row[i],row[j]]);
+  const table = new Map();
+  for (let i = 0; i < row.length; i++) {
+    for (let j = i + 1; j < row.length; j++) {
+      const d = row[j] - row[i];
+      if (!table.has(d)) table.set(d, []);
+      table.get(d).push([row[i], row[j]]);
+    }
   }
   return table;
 }
-</script>
-<script>
-const el=id=>document.getElementById(id);
-let bits=1, word=1, gap=1, zh=location.hash==='#zh';
-const tr=(en,cn)=>zh?cn:en;
-function setup(){
-  document.documentElement.lang=tr('en','zh-Hans');
-  el('language').lang=tr('zh-Hans','en');
-  el('language').textContent=tr('简体中文','English');
-  el('title').textContent=tr('Can you tell which dots moved?','你能看出哪些点移动了吗？');
-  el('intro').textContent=tr('Flip a switch and watch the lower row. Each switch moves a group of dots. Can you find a distance that appears more often in one row than the other?','拨动开关，看看下排的点怎么移动。你能找到一种距离，在两排中出现的次数不同吗？');
-  el('subtitle').textContent=tr('Pick a distance','选一个距离');
-  el('explain').textContent=tr('Choose a gap in steps. The gold arcs mark every pair that far apart.','下方数字表示相隔几格。金色弧线会标出所有符合条件的点对。');
-  el('size').textContent=tr('Dots per row','每排点数');
-  el('depth').replaceChildren(...[1,2,3,4].map(n=>new Option(String(support(n,0).length),n,false,n===bits)));
-  el('switches').replaceChildren();
-  for(let i=0;i<bits;i++){
-    const b=document.createElement('button');
-    b.setAttribute('role','switch');
-    b.textContent=tr('Switch ','开关 ')+(i+1);
-    b.onclick=()=>{word^=1<<i;paint();};
-    el('switches').append(b);
-  }
-  const all=[...pairs(support(bits,0)).keys()].sort((a,b)=>a-b);
-  el('distances').replaceChildren(...all.map(d=>{
-    const b=document.createElement('button'); b.textContent=d;
-    b.onclick=()=>{gap=d;paint();};return b;
-  }));
-  el('links').replaceChildren();
-  for(const [en,cn,url] of [
-    ['Play the chords','听和弦','results/2026-12-13-pell-crystal/index.html'],
-    ['Count triangles','数三角形','results/2026-12-13-pell-match/circles.html'],
-    ['Try 42 positions','探索 42 个位置','results/2026-12-12-third-arrangement/explore.html'],
-    ['Explore 128 arrangements','探索 128 种排列','results/2026-12-12-minimum-measurements/explore.html'],
-    ['Watch the film','观看影片','films/homometry-'+tr('en','zh')+'-1080.mp4']
-  ]){
-    const a=document.createElement('a');a.href=url;a.textContent=tr(en,cn);el('links').append(a);
-  }
-  paint();
+
+const SHAPE_A = [0, 1, 4, 6];
+const SHAPE_B = [0, 1, 3, 7];
+
+function cyclicDist(i, j, n) {
+  const d = Math.abs(i - j) % n;
+  return Math.min(d, n - d);
 }
-function paint(){
-  const rows=[support(bits,0),support(bits,word)], tables=rows.map(pairs);
-  const [a,b]=tables;
-  if(a.size!==b.size||[...a].some(([d,v])=>b.get(d)?.length!==v.length))throw Error('Unequal distance lists');
-  [...el('switches').children].forEach((s,i)=>s.setAttribute('aria-checked',String(Boolean(word & 1<<i))));
-  for(const node of el('distances').children)node.setAttribute('aria-pressed',String(Number(node.textContent)===gap));
-  const n=rows[0].length, k=n*(n-1)/2, m=1<<bits, matches=a.get(gap).length;
-  const board=el('board'), mobile=board.clientWidth<600, width=mobile?550:940;
-  board.setAttribute('viewBox','0 0 '+width+' 305');
-  const span=rows[0].at(-1), x=i=>20+(width-40)*i/span, r=Math.min(10,(width-40)/span*.4);
-  const label=(x,y,s,size=19,color='#c1d1db',anchor='start')=>'<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'" fill="'+color+'" font-size="'+size+'">'+s+'</text>';
-  let picture='';
-  rows.forEach((row,j)=>{
-    const y=106+148*j;
-    const col=j?'#79f3d4':'#ff977d';
-    picture+=label(12,y-80,j?tr('Your arrangement','你的排列'):tr('Original','原始排列'),mobile?21:18,col);
-    picture+='<path d="M20 '+y+'h'+(width-40)+'" stroke="#526f80" stroke-width="2"/>';
-    for(const [l,h] of tables[j].get(gap)){
-      const arc=Math.min(93,26+gap*(width-40)/span*.41);
-      picture+='<path d="M'+x(l)+' '+y+' Q'+x((l+h)/2)+' '+(y-arc)+' '+x(h)+' '+y+'" fill="none" stroke="#ffda76" stroke-width="2.7"/>';
+
+function edges12(s) {
+  const out = [];
+  for (let i = 0; i < s.length; i++) {
+    for (let j = i + 1; j < s.length; j++) {
+      out.push([s[i], s[j], cyclicDist(s[i], s[j], 12)]);
     }
-    for(let p=0;p<=span;p++){
-      const active=row.includes(p);
-      const fill=active?(rows[1-j].includes(p)?'#fffbee':col):'#476575';
-      picture+='<circle cx="'+x(p)+'" cy="'+y+'" r="'+(active?r:Math.min(2.8,r*.3))+'" fill="'+fill+'"/>';
-      if(bits===1 || (bits===2&&active&&!mobile))picture+=label(x(p),y+34,p,mobile?18:16,active?fill:'#829aa7','middle');
+  }
+  return out;
+}
+
+// Exact twice-cosines 2*cos(2*pi*k/12) in basis (1, sqrt(3)).
+const COS2_12 = [
+  [2, 0], [0, 1], [1, 0], [0, 0], [-1, 0], [0, -1],
+  [-2, 0], [0, -1], [-1, 0], [0, 0], [1, 0], [0, 1]
+];
+
+function diffractionPeaks(s) {
+  const e = edges12(s);
+  return Array.from({ length: 11 }, (_, idx) => {
+    const h = idx + 1;
+    let a = s.length, b = 0;
+    for (const [, , d] of e) {
+      const [u, v] = COS2_12[(h * d) % 12];
+      a += u;
+      b += v;
     }
+    return [a, b];
   });
-  board.innerHTML=picture;
-  board.setAttribute('aria-label',rows.map(row=>row.join(', ')).join(' / '));
-  el('out').textContent=tr('Arrangement '+(word+1)+' of '+m+' · All '+k+' pair distances match'+(word?'':'. You’re back at the original.'),'第 '+(word+1)+' 种，共 '+m+' 种。全部 '+k+' 对距离都吻合。'+(word?'':'已回到原始排列。'));
-  el('note').textContent=tr('At a distance of '+gap+', each row has '+matches+(matches===1?' pair.':' pairs.'),'两排各有 '+matches+' 对点相距 '+gap+' 格。');
 }
-el('language').onclick=()=>{zh=!zh;setup();};
-el('depth').onchange=e=>{bits=Number(e.target.value);word=1;gap=1;setup();};
-setup();
+
+function complexAmplitude(s, h) {
+  let re = 0, im = 0;
+  for (const x of s) {
+    const angle = (2 * Math.PI * h * x) / 12;
+    re += Math.cos(angle);
+    im += Math.sin(angle);
+  }
+  return [re, im];
+}
+
+function minorTriads(s) {
+  const out = [];
+  for (let i = 0; i < s.length; i++) {
+    for (let j = i + 1; j < s.length; j++) {
+      for (let k = j + 1; k < s.length; k++) {
+        const tri = [s[i], s[j], s[k]];
+        const ds = [
+          cyclicDist(tri[0], tri[1], 12),
+          cyclicDist(tri[1], tri[2], 12),
+          cyclicDist(tri[0], tri[2], 12)
+        ].sort((x, y) => x - y);
+        if (ds[0] === 3 && ds[1] === 4 && ds[2] === 5) out.push(tri);
+      }
+    }
+  }
+  return out;
+}
+
+function cmpIntArr(a, b) {
+  for (let i = 0; i < a.length; i++) {
+    if (a[i] !== b[i]) return a[i] - b[i];
+  }
+  return 0;
+}
+
+function dihedralOrbit(s, n) {
+  let best = null;
+  for (const sign of [1, -1]) {
+    for (let shift = 0; shift < n; shift++) {
+      const mapped = s.map((v) => (((sign * v + shift) % n) + n) % n).sort((x, y) => x - y);
+      if (best === null || cmpIntArr(mapped, best) < 0) best = mapped;
+    }
+  }
+  return best.join(',');
+}
+
+const CIRCLES_47 = [
+  [0, 4, 5, 10, 13, 15, 16, 24, 28, 29, 31, 35, 36, 37, 40, 42, 43],
+  [0, 1, 5, 10, 11, 13, 16, 24, 25, 29, 31, 32, 36, 37, 38, 40, 43],
+  [0, 3, 5, 6, 11, 15, 16, 24, 27, 29, 30, 31, 35, 36, 38, 42, 43],
+  [0, 1, 3, 6, 11, 12, 16, 24, 25, 27, 30, 31, 32, 36, 38, 39, 43]
+];
+
+function triples47(set, step) {
+  const has = new Set(set);
+  const out = [];
+  for (const x of set) {
+    const y = (x + step) % 47;
+    const z = (x + 2 * step) % 47;
+    if (has.has(y) && has.has(z)) out.push([x, y, z]);
+  }
+  return out;
+}
+
+const TIE_N = 18;
+const TIE_A = [0, 1, 2, 3, 4, 6, 8, 14, 15];
+const TIE_B = [0, 1, 2, 3, 5, 6, 7, 9, 13];
+
+function cyclicGapShape(group, n) {
+  const sorted = [...group].sort((a, b) => a - b);
+  const gaps = sorted.map((v, i) => ((sorted[(i + 1) % sorted.length] - v) + n) % n);
+  let best = null;
+  for (const seq of [gaps, [...gaps].reverse()]) {
+    for (let i = 0; i < seq.length; i++) {
+      const rot = seq.slice(i).concat(seq.slice(0, i));
+      if (best === null || cmpIntArr(rot, best) < 0) best = rot;
+    }
+  }
+  return best.join('-');
+}
+
+function triangles18ByShape(row) {
+  const map = new Map();
+  for (let i = 0; i < row.length; i++) {
+    for (let j = i + 1; j < row.length; j++) {
+      for (let k = j + 1; k < row.length; k++) {
+        const tri = [row[i], row[j], row[k]];
+        const key = cyclicGapShape(tri, TIE_N);
+        if (!map.has(key)) map.set(key, []);
+        map.get(key).push(tri);
+      }
+    }
+  }
+  return map;
+}
+
+function runs4In18(row) {
+  const has = new Set(row);
+  const out = [];
+  for (const x of row) {
+    if (has.has((x + 1) % TIE_N) && has.has((x + 2) % TIE_N) && has.has((x + 3) % TIE_N)) {
+      out.push([x, (x + 1) % TIE_N, (x + 2) % TIE_N, (x + 3) % TIE_N]);
+    }
+  }
+  return out;
+}
 </script>
+<script src="lab/audio.js"></script>
+<script src="lab/app.js"></script>
+</body>
 </html>
