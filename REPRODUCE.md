@@ -8,10 +8,11 @@ Use Python 3.12. These examples work without third-party modules.
 
 ```sh
 python3 src/pell_diffraction.py
+python3 src/triangle_tie.py
 python3 tests/run_tests.py
 ```
 
-The first command exhausts all 495 four-site rows. It checks how many give the same simulated diffraction intensities, and how many survive a three-site constraint. The second runs the ten reference checks.
+The first command exhausts all 495 four-site rows. It checks how many give the same simulated diffraction intensities, and how many survive a three-site constraint. The second checks the two circles at 4:27. Their 84 triangles agree shape by shape, but the numbers of fully occupied four-site windows are 2 and 1. The last command runs the ten reference checks.
 
 To compute the example from the film by hand or in a Python shell, compare all 21 differences, keeping repeated values.
 
@@ -30,7 +31,7 @@ print(distances(a))
 
 ## Full reproduction
 
-The commands below use a POSIX shell, Python 3.12 and a C++17 compiler named `c++`. Install Node.js to run the JavaScript comparison tests. The optional drawing checks use macOS fonts. The computational checks do not need a graphics card.
+The commands below use a POSIX shell, Python 3.12 and a C++17 compiler named `c++`. Install Node.js to run the JavaScript comparison tests. Install FFmpeg with ffprobe for the optional film and audio checks. The optional drawing checks use macOS fonts. The computational checks do not need a graphics card.
 
 ```sh
 python3 -m venv .venv

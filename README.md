@@ -1,6 +1,6 @@
 # Homometry Lab
 
-[简体中文](README.zh.md) · [Watch the four-minute film](films/homometry-en-1080.mp4) · [Watch the 22-second example](films/switch-en.mp4) · [Reproduce the results](REPRODUCE.md)
+[简体中文](README.zh.md) · [Watch the film · 4m 46s](films/homometry-en-1080.mp4) · [Watch the 22-second example](films/switch-en.mp4) · [Reproduce the results](REPRODUCE.md)
 
 **Can you rebuild a shape from its distances?** Imagine seven dots on a ruler. I measure the distance between every pair and hand you all 21 numbers. Can you tell which of these two rows I measured?
 
@@ -43,7 +43,20 @@ The first template ties these two. The second separates them. Our [full computat
 
 - **Computed on a circle.** The two fixed templates identify any member of this particular 4,194,304-member family. The counts are exact integers computed from positions. Getting them from experimental data would be a separate problem.
 - **Proved for the line, with in-house review.** A [computer-assisted argument](notes/2026-12-13-pell-line.md) gives a two-template rule at every depth of the standard Pell family on a line. A [size condition](notes/2026-12-13-pell-sharp.md) extends it to sufficiently large circles. [Read the review](notes/2026-12-13-pell-review.md).
-- **Limits.** We have no universal two-count rule for arbitrary circles or arbitrary sets. The large computation establishes sufficiency. The [128-candidate experiment](results/2026-12-12-minimum-measurements/README.md) also establishes minimality within its specified measurement model.
+- **How many counts do we need?** Two suffice for the large example. The [128-candidate experiment](results/2026-12-12-minimum-measurements/README.md) also establishes minimality within its specified measurement model.
+
+## What if every triangle ties?
+
+At 4:27 in the film, each circle has nine dots on an 18-step clock. Start at 0 and mark these positions.
+
+- A has dots at `0, 1, 2, 3, 4, 6, 8, 14, 15`.
+- B has dots at `0, 1, 2, 3, 5, 6, 7, 9, 13`.
+
+![Two overlapping groups of four consecutive dots in A, one in B.](assets/fours.png)
+
+The 36 pair distances match. So do all 84 triangles, grouped by shape and counted with repeats. You can turn a triangle over when matching it. Even knowing all 27 shape counts leaves two possible answers.
+
+Now slide a four-site window around the clock. In A, all four sites are occupied when you start at 0 or 1. In B, only 0 works. The overlap matters. [Check the counts](src/triangle_tie.py) or [see the independent test](tests/test_triangle_tie.py).
 
 [Verification guide](REPRODUCE.md) · [Research notes](notes/) · [Prior work](notes/2026-12-13-pell-music.md) · [Films and credits](films/README.md)
 

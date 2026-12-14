@@ -142,3 +142,28 @@ See how the first gives the same count twice.
 00:03:51,000 --> 00:04:00,000
 The second count broke every tie, so the two
 numbers tell you which one you picked.
+
+30
+00:04:00,000 --> 00:04:09,000
+Listen to how the same six distances
+can give you two different rhythms.
+
+31
+00:04:09,000 --> 00:04:18,000
+A program that finds just one of these
+two structures has missed another fit.
+
+32
+00:04:18,000 --> 00:04:27,000
+If the distances leave several possibilities,
+a triangle count can narrow the search.
+
+33
+00:04:27,000 --> 00:04:37,000
+Here every triangle count matches.
+Count groups of four adjacent dots.
+
+34
+00:04:37,000 --> 00:04:46,000
+Move a dot in the chord experiment
+and listen to what changes.
