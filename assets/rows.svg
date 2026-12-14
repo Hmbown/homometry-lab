@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 334" role="img" aria-labelledby="title desc">
+<title id="title">Seven dots, twenty-one matching distances</title>
+<desc id="desc">Two pairs in each row sit one step apart. The first row has pairs at 4 and 5, 15 and 16. The second has pairs at 0 and 1, 10 and 11.</desc>
+<rect width="1100" height="334" rx="16" fill="#091923"/>
+<defs>
+ <g id="ruler" stroke="#567484" stroke-width="3">
+  <path d="M0 0H960"/>
+  <path d="M0 0H960" stroke="#91aebb" stroke-dasharray="0.01 59.99" stroke-width="7" stroke-linecap="round"/>
+ </g>
+ <path id="arc" d="M0 0Q30-76 60 0" fill="none" stroke="#ffda76" stroke-width="4"/>
+ <g id="fixed" fill="#fffbee">
+  <circle r="13"/><circle cx="300" r="13"/><circle cx="600" r="13"/><circle cx="780" r="13"/><circle cx="960" r="13"/>
+ </g>
+</defs>
+<g transform="translate(70 99)">
+ <use href="#ruler"/><use href="#arc" x="240"/><use href="#arc" x="900"/><use href="#fixed"/>
+ <g fill="#ff977d"><circle cx="240" r="14"/><circle cx="900" r="14"/></g>
+</g>
+<g transform="translate(70 235)">
+ <use href="#ruler"/><use href="#arc"/><use href="#arc" x="600"/><use href="#fixed"/>
+ <g fill="#79f3d4"><circle cx="60" r="14"/><circle cx="660" r="14"/></g>
+</g>
+<g font-size="25" font-family="monospace" text-anchor="middle" fill="#fffbee">
+ <text x="70" y="150">0</text><text x="310" y="150" fill="#ff977d">4</text><text x="370" y="150">5</text>
+ <text x="670" y="150">10</text><text x="850" y="150">13</text><text x="970" y="150" fill="#ff977d">15</text><text x="1030" y="150">16</text>
+ <text x="70" y="285">0</text><text x="130" y="285" fill="#79f3d4">1</text><text x="370" y="285">5</text>
+ <text x="670" y="285">10</text><text x="730" y="285" fill="#79f3d4">11</text><text x="850" y="285">13</text><text x="1030" y="285">16</text>
+</g>
+</svg>

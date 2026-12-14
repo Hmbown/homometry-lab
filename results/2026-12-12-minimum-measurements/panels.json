@@ -1,0 +1,223 @@
+{
+  "circle": {
+    "offsets": [
+      [
+        0,
+        903,
+        1840
+      ],
+      [
+        0,
+        109,
+        2299
+      ]
+    ],
+    "distinct": [
+      59,
+      39
+    ],
+    "ties": [
+      127,
+      228
+    ],
+    "joint_ties": 0,
+    "menu_size": 2775,
+    "integer_error": 4,
+    "tree": [
+      {
+        "i": 6,
+        "j": 7,
+        "a": 338,
+        "b": 1294,
+        "threshold": 329,
+        "low_max": 240,
+        "high_min": 417,
+        "invert": false
+      },
+      {
+        "i": 5,
+        "j": 6,
+        "a": 99,
+        "b": 577,
+        "threshold": 398,
+        "low_max": 357,
+        "high_min": 439,
+        "invert": true
+      },
+      {
+        "i": 4,
+        "j": 6,
+        "a": 82,
+        "b": 536,
+        "threshold": 458,
+        "low_max": 433,
+        "high_min": 482,
+        "invert": true
+      },
+      {
+        "i": 3,
+        "j": 4,
+        "a": 24,
+        "b": 34,
+        "threshold": 498,
+        "low_max": 488,
+        "high_min": 508,
+        "invert": false
+      },
+      {
+        "i": 2,
+        "j": 3,
+        "a": 10,
+        "b": 14,
+        "threshold": 650,
+        "low_max": 642,
+        "high_min": 657,
+        "invert": false
+      },
+      {
+        "i": 0,
+        "j": 1,
+        "a": 1,
+        "b": 8,
+        "threshold": 943,
+        "low_max": 936,
+        "high_min": 950,
+        "invert": true
+      },
+      {
+        "i": 1,
+        "j": 2,
+        "a": 1,
+        "b": 4,
+        "threshold": 1069,
+        "low_max": 1064,
+        "high_min": 1074,
+        "invert": false
+      }
+    ]
+  },
+  "line": {
+    "offsets": [
+      [
+        0,
+        394,
+        2229
+      ],
+      [
+        0,
+        764,
+        1578
+      ]
+    ],
+    "distinct": [
+      46,
+      45
+    ],
+    "ties": [
+      184,
+      177
+    ],
+    "joint_ties": 0,
+    "menu_size": 2775,
+    "integer_error": 5,
+    "tree": [
+      {
+        "i": 6,
+        "j": 7,
+        "a": 338,
+        "b": 1294,
+        "threshold": 155,
+        "low_max": 70,
+        "high_min": 239,
+        "invert": false
+      },
+      {
+        "i": 5,
+        "j": 6,
+        "a": 140,
+        "b": 198,
+        "threshold": 215,
+        "low_max": 174,
+        "high_min": 256,
+        "invert": false
+      },
+      {
+        "i": 4,
+        "j": 6,
+        "a": 82,
+        "b": 536,
+        "threshold": 354,
+        "low_max": 320,
+        "high_min": 388,
+        "invert": true
+      },
+      {
+        "i": 3,
+        "j": 4,
+        "a": 24,
+        "b": 34,
+        "threshold": 489,
+        "low_max": 475,
+        "high_min": 503,
+        "invert": false
+      },
+      {
+        "i": 2,
+        "j": 3,
+        "a": 10,
+        "b": 14,
+        "threshold": 647,
+        "low_max": 638,
+        "high_min": 656,
+        "invert": false
+      },
+      {
+        "i": 0,
+        "j": 1,
+        "a": 1,
+        "b": 8,
+        "threshold": 941,
+        "low_max": 934,
+        "high_min": 947,
+        "invert": true
+      },
+      {
+        "i": 1,
+        "j": 2,
+        "a": 4,
+        "b": 16,
+        "threshold": 820,
+        "low_max": 814,
+        "high_min": 825,
+        "invert": false
+      }
+    ]
+  },
+  "spectral": {
+    "j": 98,
+    "min_gap_lower_milli": 44556,
+    "closest_words": [
+      33,
+      67
+    ],
+    "min_lo_milli": -27055044,
+    "max_hi_milli": 27110061
+  },
+  "circle_four": {
+    "offsets": [
+      [
+        0,
+        682,
+        1590,
+        2673
+      ],
+      [
+        0,
+        51,
+        2119,
+        2660
+      ]
+    ],
+    "joint_ties": 0
+  }
+}

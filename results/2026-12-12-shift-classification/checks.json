@@ -1,0 +1,73 @@
+{
+  "legal_total_at_most_35": {
+    "oriented_nodes_including_root": 5283,
+    "pairs": 187242,
+    "shift_checks": 206037
+  },
+  "spacing_total_at_most_19": {
+    "nonempty_lists": 1316,
+    "working": 141,
+    "rejected": 1175,
+    "boundary": 127
+  },
+  "unrestricted_total_at_most_22": {
+    "nonempty_lists": 17710,
+    "working": 362,
+    "rejected": 17348,
+    "boundary": 494
+  },
+  "pell_sizes": {
+    "1": [
+      3
+    ],
+    "2": [
+      7,
+      10
+    ],
+    "3": [
+      17,
+      24,
+      27
+    ],
+    "4": [
+      41,
+      58,
+      65,
+      68
+    ],
+    "5": [
+      99,
+      140,
+      157,
+      164,
+      167
+    ],
+    "6": [
+      239,
+      338,
+      379,
+      396,
+      403,
+      406
+    ],
+    "7": [
+      577,
+      816,
+      915,
+      956,
+      973,
+      980,
+      983
+    ],
+    "8": [
+      1393,
+      1970,
+      2209,
+      2308,
+      2349,
+      2366,
+      2373,
+      2376
+    ]
+  }
+}

@@ -1,0 +1,3 @@
+4,194,304 candidates. Second count splits all 1,120,985 pairs tied on the first.
+Distinct answer pairs: 4,194,304. Joint ties: 0.
+429880850cf6b5445592229899eec8321b35931f5f66a7183cc5c245bc6974e9

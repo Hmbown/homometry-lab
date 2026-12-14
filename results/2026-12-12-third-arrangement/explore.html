@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The third arrangement · Nine points on a circle</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f4ed;color:#162e33;font:16px/1.5 system-ui,sans-serif}
+main{max-width:1140px;margin:auto;padding:34px 26px}header,.toolbar,.row{display:flex;gap:18px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+small{font:600 12px/1.5 ui-monospace,monospace;text-transform:uppercase;letter-spacing:1.8px;color:#396665}
+h1{margin:.1em 0;font:normal clamp(34px,5vw,57px)/1.1 Georgia,serif;letter-spacing:-1.2px}p{margin:8px 0;max-width:76ch}
+.toolbar{border-block:1px solid #becbc6;margin:22px 0 16px;padding:14px 0;justify-content:start}
+label{font-size:14px;font-weight:600}select,button{font:inherit;color:inherit;cursor:pointer;border:1px solid #becbc6;background:#fffdf7;padding:6px 10px;border-radius:5px}select{margin-left:6px}#reset{margin-left:auto;font-size:14px}
+#circles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}article,.chart{background:#fffdf8;border:1px solid #d5ddd8;border-radius:12px;padding:14px 18px}
+article{border-top:4px solid var(--color);text-align:center}h2{font:normal 24px Georgia,serif;margin:0}article h2{color:var(--color);text-align:left}
+svg{display:block;width:100%;margin:auto;max-width:315px}svg text{font:13px ui-monospace,monospace;fill:#163337}svg.compact text{font-size:10px}
+.points{font:14px/1.6 ui-monospace,monospace;overflow-wrap:anywhere}.chart{margin-top:16px;padding:20px}.chart p{font-size:14px;color:#415a5e}
+#bars{display:flex;gap:3px;overflow-x:auto;padding:8px 2px 3px}#bars button{flex:1;min-width:24px;padding:6px 2px;border:none;background:transparent;font:12px ui-monospace,monospace}
+#bars button[aria-pressed=true]{background:#d9ebe5;color:#0c4840;font-weight:bold}
+#bars button:hover{background:#e6ece9}.bar{display:flex;height:86px;align-items:end;justify-content:center;border-bottom:1px solid #bac8c5;margin-bottom:6px}
+.bar i{width:68%;background:#91aead;border-radius:3px 3px 0 0}button[aria-pressed=true] i{background:#135d53}
+footer{margin-top:18px;font-size:15px}#summary{font-weight:600;font-size:14px}
+@media(max-width:750px){main{padding:20px 12px}#circles{grid-template-columns:1fr}article{padding:10px}.toolbar{gap:8px}#reset{margin-left:0}}
+</style>
+<main>
+<header><div><small>Homometry · Nine points</small><h1>The third arrangement</h1></div><span id="summary"></span></header>
+<p>All three sets have the same 36 pairwise distances around the circle. Select a distance below to see which pairs produce it.</p>
+<div class="toolbar"><label>Circle size <select id="n"></select></label><label>Spacing <select id="stride"></select></label><button id="reset">Return to 42</button></div>
+<section id="circles"></section>
+<section class="chart"><div class="row"><h2>Shared interval counts</h2><strong id="selected" aria-live="polite"></strong></div>
+<div id="bars"></div><p>Each bar counts pairs at the distance printed below it. The colored arcs outside the circles mark the largest empty gaps.</p></section>
+<footer id="explain"></footer>
+</main>
+<script>
+const $=s=>document.getElementById(s),mod=(a,n)=>(a%n+n)%n,gcd=(a,b)=>b?gcd(b,a%b):a
+const colors=['#156e67','#41549b','#ad4b27']
+const cols=[['0','2','','0','02','','02','02'],['0','02','2','0','02','','','02'],['0','0','','0','02','','01','02']]
+let lag=13
+function sets(m,u){
+  return cols.map((c,k)=>c.flatMap((rows,i)=>[...rows].map(j=>mod(i*u+j*m+(k===2?0:m-u),3*m))).sort((a,b)=>a-b))
+}
+function pairs(points,n){
+  const data=Array.from({length:Math.floor(n/2)+1},()=>[])
+  points.forEach((a,i)=>points.slice(i+1).forEach(b=>data[Math.min(b-a,n-b+a)].push([a,b])))
+  return data
+}
+function circle(xs,k,n,links){
+  const color=colors[k],xy=(i,r)=>[157+r*Math.sin(2*Math.PI*i/n),157-r*Math.cos(2*Math.PI*i/n)]
+  const gaps=xs.map((x,i)=>(xs[i+1]??xs[0]+n)-x),g=Math.max(...gaps)
+  let s='<circle cx="157" cy="157" r="113" stroke="#b3c5c3" fill="none"/>'
+  for(let i=0;i<n;i++){let [x,y]=xy(i,113);s+='<circle cx="'+x+'" cy="'+y+'" r="1.6" fill="#8fa5a6"/>'}
+  gaps.forEach((gap,i)=>{if(gap===g)s+='<path d="M '+xy(xs[i],123)+' A 123 123 0 '+(g>n/2?1:0)+' 1 '+xy(xs[i]+g,123)+'" stroke="'+color+'" stroke-width="3" fill="none" opacity=".6"/>'})
+  for(const [a,b] of links)s+='<path d="M '+xy(a,113)+' L '+xy(b,113)+'" stroke="'+color+'" stroke-width="2.4" fill="none"/>'
+  for(const t of xs){
+    const [x,y]=xy(t,113),[tx,ty]=xy(t,140),hot=links.some(p=>p.includes(t))
+    s+='<circle cx="'+x+'" cy="'+y+'" r="'+(hot?6:4)+'" fill="'+(hot?color:'#fffdf8')+'" stroke="'+color+'" stroke-width="2"/>'
+    s+='<text x="'+tx+'" y="'+(ty+4)+'" text-anchor="middle">'+t+'</text>'
+  }
+  return '<article style="--color:'+color+'"><div class="row"><h2>Set '+ 'ABC'[k]+'</h2><span>Largest gap '+g+'</span></div><svg class="'+(n>48?'compact':'')+'" viewBox="0 0 314 314" role="img" aria-label="Set '+ 'ABC'[k]+', '+links.length+' pairs at distance '+lag+'">'+s+'</svg><div class="points">'+xs.join(', ')+'</div></article>'
+}
+function draw(){
+  const n=+$('n').value,m=n/3,u=+$('stride').value,all=sets(m,u),data=all.map(a=>pairs(a,n)),v=data[0].map(p=>p.length)
+  if(!data.every(w=>w.every((a,i)=>a.length===v[i])))throw Error('distance mismatch')
+  lag=Math.min(lag,v.length-1)
+  $('summary').textContent=$('stride').options.length+' distinct interval vectors in this construction'
+  $('circles').innerHTML=all.map((xs,k)=>circle(xs,k,n,data[k][lag])).join('')
+  $('selected').textContent='Distance '+lag+' · '+v[lag]+(v[lag]===1?' pair':' pairs')+' in each set'
+  $('bars').innerHTML=v.map((a,i)=>i?'<button aria-label="Distance '+i+', '+a+' pairs" aria-pressed="'+(i===lag)+'" data-d="'+i+'">'+a+'<span class="bar"><i style="height:'+a*95/Math.max(...v)+'%"></i></span>'+i+'</button>':'').join('')
+  $('explain').textContent=u===1?'On a line, A and B share the same distances. C needs the circle. Its longest gap is '+(m-1)+' steps, too short to cut the circle and fit it into the '+(m+6)+'-step span of A and B.'+(m===14?' For example, 0 and 32 in C are 32 steps apart on the line and just 10 around the circle.':''):'This spacing gives a different interval vector. Each set represents one class up to rotation and reflection. Together the three classes exhaust that vector.'
+}
+function changeSize(){
+  const n=+$('n').value,m=n/3
+  $('stride').innerHTML=Array.from({length:n},(_,u)=>u).filter(u=>gcd(u,m)===1&&u<mod(m-u,n)).map(u=>'<option>'+u+'</option>').join('')
+  draw()
+}
+$('n').innerHTML=Array.from({length:15},(_,i)=>'<option>'+(24+3*i)+'</option>').join('')
+$('bars').onclick=event=>{const b=event.target.closest('button');if(b){lag=+b.dataset.d;draw();$('bars').querySelector('[aria-pressed=true]').focus({preventScroll:true})}}
+$('reset').onclick=()=>{$('n').value=42;lag=13;changeSize()}
+$('n').onchange=changeSize;$('stride').onchange=draw;$('reset').onclick()
+</script>
+</html>

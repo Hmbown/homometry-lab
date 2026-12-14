@@ -1,0 +1,85 @@
+{
+  "key": "07dca09aeeb2c56e5a4868b7cf86a21736c274ab0386667dcb2c25eb95a3df32",
+  "n": 3769,
+  "span": 3768,
+  "chunks": [
+    {
+      "lo": 1,
+      "hi": 101,
+      "patterns": 180950,
+      "evaluations": 976546
+    },
+    {
+      "lo": 101,
+      "hi": 201,
+      "patterns": 165950,
+      "evaluations": 906326
+    },
+    {
+      "lo": 201,
+      "hi": 301,
+      "patterns": 150950,
+      "evaluations": 830931
+    },
+    {
+      "lo": 301,
+      "hi": 401,
+      "patterns": 135950,
+      "evaluations": 746471
+    },
+    {
+      "lo": 401,
+      "hi": 501,
+      "patterns": 120950,
+      "evaluations": 664039
+    },
+    {
+      "lo": 501,
+      "hi": 601,
+      "patterns": 105950,
+      "evaluations": 595239
+    },
+    {
+      "lo": 601,
+      "hi": 701,
+      "patterns": 90950,
+      "evaluations": 515484
+    },
+    {
+      "lo": 701,
+      "hi": 801,
+      "patterns": 75950,
+      "evaluations": 423892
+    },
+    {
+      "lo": 801,
+      "hi": 901,
+      "patterns": 60950,
+      "evaluations": 344778
+    },
+    {
+      "lo": 901,
+      "hi": 1001,
+      "patterns": 45950,
+      "evaluations": 259960
+    },
+    {
+      "lo": 1001,
+      "hi": 1101,
+      "patterns": 30950,
+      "evaluations": 181506
+    },
+    {
+      "lo": 1101,
+      "hi": 1201,
+      "patterns": 15950,
+      "evaluations": 97591
+    },
+    {
+      "lo": 1201,
+      "hi": 1257,
+      "patterns": 2380,
+      "evaluations": 13616
+    }
+  ]
+}

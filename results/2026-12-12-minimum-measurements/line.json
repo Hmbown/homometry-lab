@@ -1,0 +1,121 @@
+{
+  "key": "07dca09aeeb2c56e5a4868b7cf86a21736c274ab0386667dcb2c25eb95a3df32",
+  "n": null,
+  "span": 3768,
+  "chunks": [
+    {
+      "lo": 1,
+      "hi": 101,
+      "patterns": 366800,
+      "evaluations": 1591167
+    },
+    {
+      "lo": 101,
+      "hi": 201,
+      "patterns": 346800,
+      "evaluations": 1501417
+    },
+    {
+      "lo": 201,
+      "hi": 301,
+      "patterns": 326800,
+      "evaluations": 1400997
+    },
+    {
+      "lo": 301,
+      "hi": 401,
+      "patterns": 306800,
+      "evaluations": 1299192
+    },
+    {
+      "lo": 401,
+      "hi": 501,
+      "patterns": 286800,
+      "evaluations": 1207829
+    },
+    {
+      "lo": 501,
+      "hi": 601,
+      "patterns": 266800,
+      "evaluations": 1111012
+    },
+    {
+      "lo": 601,
+      "hi": 701,
+      "patterns": 246800,
+      "evaluations": 1015636
+    },
+    {
+      "lo": 701,
+      "hi": 801,
+      "patterns": 226800,
+      "evaluations": 923542
+    },
+    {
+      "lo": 801,
+      "hi": 901,
+      "patterns": 206800,
+      "evaluations": 850036
+    },
+    {
+      "lo": 901,
+      "hi": 1001,
+      "patterns": 186800,
+      "evaluations": 767065
+    },
+    {
+      "lo": 1001,
+      "hi": 1101,
+      "patterns": 166800,
+      "evaluations": 672116
+    },
+    {
+      "lo": 1101,
+      "hi": 1201,
+      "patterns": 146800,
+      "evaluations": 578724
+    },
+    {
+      "lo": 1201,
+      "hi": 1301,
+      "patterns": 126800,
+      "evaluations": 482043
+    },
+    {
+      "lo": 1301,
+      "hi": 1401,
+      "patterns": 106800,
+      "evaluations": 387061
+    },
+    {
+      "lo": 1401,
+      "hi": 1501,
+      "patterns": 86800,
+      "evaluations": 302051
+    },
+    {
+      "lo": 1501,
+      "hi": 1601,
+      "patterns": 66800,
+      "evaluations": 217160
+    },
+    {
+      "lo": 1601,
+      "hi": 1701,
+      "patterns": 46800,
+      "evaluations": 136478
+    },
+    {
+      "lo": 1701,
+      "hi": 1801,
+      "patterns": 26800,
+      "evaluations": 69664
+    },
+    {
+      "lo": 1801,
+      "hi": 1885,
+      "patterns": 7056,
+      "evaluations": 14112
+    }
+  ]
+}

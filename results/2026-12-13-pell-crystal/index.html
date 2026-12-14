@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Two rows of atoms, one diffraction pattern</title>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#091923;--ink:#fffae8;--soft:#b3c8d1;--line:#304955;--mint:#79f3d4;--gold:#ffda76;--coral:#ff977d;--panel:#102630}
+body{background:var(--bg);color:var(--ink);margin:0;font:17px/1.5 "Avenir Next",system-ui,sans-serif}
+main{max-width:1180px;margin:0 auto;padding:clamp(17px,4vw,50px)}
+h1,h2,p{margin:0}
+h1{font:normal clamp(35px,5vw,60px)/1.09 Georgia,serif;letter-spacing:-.03em;text-wrap:balance}
+h2{font-size:21px;letter-spacing:-.02em}
+.tag{color:var(--mint);font-size:12px;font-weight:700;letter-spacing:.23em;text-transform:uppercase;margin-bottom:13px}
+.lead{max-width:83ch;color:var(--soft);margin:15px 0 24px;text-wrap:pretty}
+button{font:inherit;color:inherit;background:none;border:1px solid #53717d;cursor:pointer;min-height:44px;border-radius:9px;font-weight:600;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:hover{border-color:var(--ink)}button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
+.grid{display:grid;grid-template-columns: .92fr 1.21fr;gap:16px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:clamp(15px,2.4vw,28px);min-width:0}
+.left{display:flex;flex-direction:column;align-items:center}
+.controls{display:flex;gap:8px;width:100%}
+.controls button{flex:1}
+#a{color:var(--coral)}#b{color:var(--mint)}
+#a[aria-pressed=true]{background:var(--coral);border-color:var(--coral);color:var(--bg)}
+#b[aria-pressed=true]{background:var(--mint);border-color:var(--mint);color:var(--bg)}
+#play{flex:1.4;color:var(--ink);white-space:nowrap}
+#clock{position:relative;width:min(100%,360px);aspect-ratio:1;margin:12px 0}
+#clock svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.site{position:absolute;border-radius:100%;display:grid;place-content:center;background:var(--panel);color:var(--soft);padding:0;width:14%;aspect-ratio:1;transform:translate(-50%,-50%);font-size:clamp(14px,1.8vw,18px);line-height:1.05;min-height:0}
+.site small{font-size:.67em;font-weight:500;margin-top:2px}
+.site[aria-pressed=true]{color:var(--bg);background:var(--color);border-color:var(--color)}
+.site.pending{outline:3px dashed var(--gold);outline-offset:3px}
+.site.lit{box-shadow:0 0 0 5px var(--panel),0 0 0 8px var(--gold)}
+.small{font-size:15px;color:var(--soft)}.left .small{text-align:center}
+#edit{min-height:3em;margin:12px 0 0}
+#strip{display:flex;justify-content:space-around;align-items:center;width:96%;margin:auto 0 8px;background:linear-gradient(transparent 45%,#617983 45%,#617983 55%,transparent 55%)}
+#strip i{border-radius:50%;background:var(--panel);border:2px solid #617983;width:11px;height:11px}
+#strip .atom{border:0;background:var(--color);width:16px;height:16px}
+#strip b{display:grid;place-items:center;width:8.3333%}
+#strip+small{font-size:12px;color:var(--soft);margin-bottom:auto}
+.right{display:grid;gap:16px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#score{font-size:15px;font-weight:600;color:var(--mint)}
+#plot{display:grid;grid-template-columns:repeat(11,1fr);margin:18px 0 9px;gap:3px}
+.peak{text-align:center;min-width:0;font-size:clamp(10px,1.3vw,14px);color:var(--soft);font-variant-numeric:tabular-nums}
+.stem{height:117px;border-bottom:1px solid #78929c;position:relative;margin:6px 0;background:linear-gradient(transparent 49%,#ffffff0d 49%,#ffffff0d 50%,transparent 50%)}
+.stem i{position:absolute;bottom:0;width:53%;left:23.5%;background:var(--color);border-radius:3px 3px 0 0}
+.stem b{position:absolute;height:3px;width:90%;left:5%;background:var(--gold)}
+.key{display:inline-block;vertical-align:middle;width:19px;height:3px;background:var(--gold);margin:0 5px 0 0}
+#explain{margin:12px 0 0;min-height:3em}
+#connection{font-weight:600;color:var(--gold);margin:6px 0}
+#edges{display:flex;gap:6px;margin:15px 0 8px}
+#edges span{display:block;text-align:center;flex:1;border:1px solid var(--line);border-radius:8px;padding:6px 0;color:var(--soft);font-size:14px}
+#edges b{display:block;color:var(--ink);font-size:17px}
+article{max-width:78ch;margin:36px auto}
+article p{margin:10px 0 20px}summary,a{color:var(--mint)}summary{cursor:pointer;font-weight:600}
+footer{border-top:1px solid var(--line);margin-top:30px;padding-top:20px}
+@media(max-width:790px){.grid{grid-template-columns:1fr}body{font-size:16px}#clock{width:min(100%,320px)}#edges b{font-size:15px}.site{font-size:16px}.stem{height:96px}#clock{margin:8px 0}}
+@media(max-width:390px){main{padding:12px}.panel{padding:12px}.site{font-size:14px}.controls{gap:5px}#play{font-size:14px}#plot{gap:0}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<p class="tag">Homometry &nbsp; / &nbsp; Interactive model</p>
+<h1>Two rows of atoms, one diffraction pattern</h1>
+<p class="lead">Imagine a crystal made of four identical atoms in a row that repeats every 12 spaces. Switch from A to B. The atoms move, the chord changes, and every diffraction peak stays put.</p>
+</header>
+<div class="grid">
+<section class="panel left" aria-label="Atom positions and piano notes">
+<div class="controls">
+<button id="a" aria-pressed="true">Row A</button>
+<button id="b" aria-pressed="false">Row B</button>
+<button id="play">▶ Play notes</button>
+</div>
+<div id="clock" role="group" aria-label="Twelve sites. Select an atom and then an empty site to move it.">
+<svg viewBox="0 0 360 360" aria-hidden="true">
+<circle cx="180" cy="180" r="150" fill="none" stroke="#4b6975" stroke-width="2"/>
+<g id="lines"></g>
+</svg>
+</div>
+<div id="strip" role="img"></div><small>One repeat, sites 0–11 from left to right</small>
+<p id="edit" class="small" aria-live="polite"></p>
+</section>
+<div class="right">
+<section class="panel">
+<div class="row"><h2>Diffraction intensity</h2><span id="score" role="status"></span></div>
+<div id="plot" role="img"></div>
+<p class="small"><span class="key"></span>Row A target &nbsp; · &nbsp; Bars show your row at orders 1–11.</p>
+<p id="explain"></p>
+</section>
+<section class="panel">
+<h2>Where the pairs connect</h2>
+<p class="small">Follow the lines joining sites 3, 4 or 5 steps apart. Count around the shorter side of the clock.</p>
+<div id="edges"></div>
+<p id="connection"></p>
+<p id="why"></p>
+</section>
+</div>
+</div>
+<article>
+<h2>Why a perfect fit can still give the wrong structure</h2>
+<p>Each atom scatters a wave. When the waves overlap, the brightness at each peak depends on the separations of pairs of atoms. Repeating the row means that site 11 is just one step from site 0 in the next copy. The clock shows that wraparound.</p>
+<p>In A and B, the six pairs have distances 1, 2, 3, 4, 5 and 6, each exactly once. The peaks preserve those distances but lose track of which atoms share them. This ambiguity is called <em>homometry</em>.</p>
+<p id="census"></p>
+<p>So a program that gives only A can match every peak and still miss B. To test a reconstruction program, give it these intensities and check whether it reports both possibilities. If you separately knew whether the 3–4–5 triangle was present, you could tell them apart. That extra fact comes from the sites you selected here. The detector alone cannot supply it.</p>
+<details><summary>How the simulation works</summary>
+<p>Each highlighted site represents one identical point scatterer in an ideal one-dimensional periodic model. We use single scattering and unit weights. The bar heights are computed from the chosen sites, with no experimental data or noise.</p>
+<p>At order <em>h</em>, add four unit arrows, one per occupied site <em>x</em>, each turned by <em>hx</em>/12 revolutions. Squaring the length of the sum gives the intensity. Equivalently, start at four and add 2 cos(2π<em>h</em>Δ/12) for each pair with separation Δ. Each contribution is an integer or ±√3, so the comparison uses exact integer coefficients. Labels are rounded for display. Order 0 always gives 16 and orders repeat every 12.</p>
+<p>The notes are a way to hear the positions. Each site is one semitone, starting at C. The triangle test allows shifts and mirror images, so it detects any major or minor triad. For row B it finds C minor. A clock triangle is a diagram of three occupied sites, not a claim that the atoms form a triangle in physical space.</p>
+</details>
+<footer class="small">The chord pair is a classic example. See <a href="https://www.mtosmt.org/issues/mto.06.12.4/mto.06.12.4.childs.html">Adrian Childs, Music Theory Online (2006), paragraphs 5–9</a>. For the connection to diffraction, see <a href="https://arxiv.org/abs/0808.0094">Grimm and Baake (2008)</a>.</footer>
+</article>
+</main>
+<script id="math">
+const A=[0,1,4,6],B=[0,1,3,7],notes="C D♭ D E♭ E F G♭ G A♭ A B♭ B".split(" ");
+function distance(i,j){const d=Math.abs(i-j);return Math.min(d,12-d)}
+function edges(s){
+ const out=[];
+ for(let i=0;i<s.length;i++)for(let j=0;j<i;j++)out.push([s[j],s[i],distance(s[j],s[i])]);
+ return out;
+}
+function triangles(s){
+ const out=[];
+ for(let i=0;i<s.length;i++){
+  const t=s.filter((x,j)=>j!==i);
+  if(edges(t).map(e=>e[2]).sort().join()==="3,4,5")out.push(t);
+ }
+ return out;
+}
+// Exact twice-cosines in the basis 1, sqrt(3).
+const cos2=[[2,0],[0,1],[1,0],[0,0],[-1,0],[0,-1],[-2,0],[0,-1],[-1,0],[0,0],[1,0],[0,1]];
+function peaks(s){
+ const pairs=edges(s);
+ return Array.from({length:11},(_,i)=>{
+  let a=s.length,b=0;
+  for(const [,,d] of pairs){const [u,v]=cos2[((i+1)*d)%12];a+=u;b+=v}
+  return [a,b];
+ });
+}
+const target=peaks(A);
+function matching(values){return values.filter(([a,b],i)=>a===target[i][0]&&b===target[i][1]).length}
+function orbit(s){
+ const rows=[];
+ for(const sign of [-1,1])for(let k=0;k<12;k++)rows.push(s.map(v=>(sign*v+k+12)%12).sort((a,b)=>a-b).join());
+ return rows.sort()[0];
+}
+function census(){
+ let n=0,fits=0;
+ const orbits=new Set();
+ for(let a=0;a<9;a++)for(let b=a+1;b<10;b++)for(let c=b+1;c<11;c++)for(let d=c+1;d<12;d++){
+  n++;
+  const row=[a,b,c,d];
+  if(matching(peaks(row))===11){fits++;orbits.add(orbit(row))}
+ }
+ return [n,fits,orbits.size];
+}
+</script>
+<script>
+const el=id=>document.getElementById(id);
+let row=A.slice(),pending=null,ctx=null,voice=null;
+const buttons=[];
+for(let i=0;i<12;i++){
+ const site=document.createElement("button"),r=i*Math.PI/6;
+ site.className="site";
+ site.style.left=50+100*150/360*Math.sin(r)+"%";
+ site.style.top=50-100*150/360*Math.cos(r)+"%";
+ site.innerHTML=notes[i]+"<small>"+i+"</small>";
+ site.setAttribute("aria-label","Site "+i+", "+notes[i]);
+ site.onclick=()=>{
+  if(row.includes(i)){pending=pending===i?null:i;paint();return}
+  if(pending===null){el("edit").textContent="Choose a filled site first, then tap this empty one.";return}
+  setRow(row.map(v=>v===pending?i:v).sort((a,b)=>a-b));
+ };
+ buttons.push(site);el("clock").append(site);
+}
+function silence(){
+ if(voice){voice.disconnect();voice=null}
+ buttons.forEach(b=>b.classList.remove("lit"));
+}
+function setRow(s){silence();pending=null;row=s.slice();paint()}
+el("a").onclick=()=>setRow(A);
+el("b").onclick=()=>setRow(B);
+function paint(){
+ const isA=row.join()===A.join(),isB=row.join()===B.join();
+ const color=isA?"var(--coral)":isB?"var(--mint)":"var(--ink)";
+ document.documentElement.style.setProperty("--color",color);
+ el("a").setAttribute("aria-pressed",isA);el("b").setAttribute("aria-pressed",isB);
+ buttons.forEach((b,i)=>{b.setAttribute("aria-pressed",row.includes(i));b.classList.toggle("pending",pending===i)});
+ el("strip").innerHTML=notes.map((_,i)=>'<b><i class="'+(row.includes(i)?'atom':'')+'"></i></b>').join("");
+ el("strip").setAttribute("aria-label","Occupied sites "+row.join(", "));
+ el("edit").textContent=pending===null?"To move an atom, tap a filled site and then an empty one. Each step is a semitone.":"Move "+notes[pending]+" to any empty site, or tap it again to cancel.";
+ const freq=peaks(row),n=matching(freq);
+ el("score").textContent=n+" of 11 peaks match";
+ el("score").style.color=n===11?"var(--mint)":"var(--gold)";
+ const values=freq.map(([a,b])=>Math.max(0,a+b*Math.sqrt(3))),scale=Math.max(5,...values)*1.05;
+ el("plot").innerHTML=values.map((h,i)=>'<div class="peak"><span>'+Number(h.toFixed(1))+'</span><div class="stem"><i style="height:'+100*h/scale+'%"></i><b style="bottom:'+100*target[i][0]/scale+'%"></b></div>'+(i+1)+'</div>').join("");
+ el("plot").setAttribute("aria-label","Intensities, orders 1 through 11: "+values.map(x=>Number(x.toFixed(2))).join(", "));
+ el("explain").textContent=n===11?(orbit(row)===orbit(A)?"This arrangement fits. Switch to B to see a different arrangement that fits just as well.":"All the peaks match A, even though shifting or flipping A cannot produce this arrangement."):"This row would change the measured pattern. Compare the bars with the gold marks.";
+ const pairs=edges(row),tris=triangles(row);
+ const point=k=>[180+150*Math.sin(k*Math.PI/6),180-150*Math.cos(k*Math.PI/6)];
+ el("lines").innerHTML=pairs.filter(([,,d])=>d>=3&&d<=5).map(([i,j,d])=>{
+   const [x,y]=point(i),[X,Y]=point(j),bright=!tris.length||tris.some(t=>t.includes(i)&&t.includes(j));
+   return '<line x1="'+x+'" y1="'+y+'" x2="'+X+'" y2="'+Y+'" stroke="'+(bright?"#ffda76":"#66808a")+'" stroke-width="3"/>';
+ }).join("");
+ el("edges").innerHTML=[3,4,5].map(d=>{
+   const links=pairs.filter(e=>e[2]===d);
+   return '<span>'+d+' steps<b>'+(links.map(([i,j])=>notes[i]+"–"+notes[j]).join("<br>")||"—")+'</b></span>';
+ }).join("");
+ el("connection").textContent=tris.length?tris.map(t=>t.map(i=>notes[i]).join(" · ")).join("  /  "):"No 3–4–5 triangle";
+ el("why").textContent=isB?"The three lines meet at just three notes. Play B and listen for C minor inside it.":isA?"These three lines touch all four notes. There’s no C minor chord here.":tris.length?"Three sites share those distances. Their notes form a major or minor chord.":"No three sites share those distances.";
+}
+el("play").onclick=async()=>{
+ try{
+  ctx??=new AudioContext();await ctx.resume();silence();
+  const bus=ctx.createGain();bus.connect(ctx.destination);voice=bus;
+  const start=ctx.currentTime+.04;
+  function tone(i,t,d,amp){
+   const o=ctx.createOscillator(),g=ctx.createGain();
+   o.type="triangle";o.frequency.value=261.625565*2**(i/12);
+   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(amp,t+.012);
+   g.gain.exponentialRampToValueAtTime(.0001,t+d);
+   o.connect(g);g.connect(bus);o.start(t);o.stop(t+d);
+  }
+  row.forEach((k,j)=>{tone(k,start+j*.29,.85,.29);tone(k,start+1.3,2.1,.15)});
+  if(row.join()===B.join())for(const k of [0,3,7])tone(k,start+3,2.2,.18);
+  function flash(){
+   if(bus!==voice)return;
+   const t=ctx.currentTime-start;
+   buttons.forEach((b,i)=>b.classList.toggle("lit",t>=0&&(t<1.16?row[Math.floor(t/.29)]===i:t>=1.3&&t<2.8?row.includes(i):t>=3&&t<4.9&&row.join()===B.join()&&[0,3,7].includes(i))));
+   if(t<5.2)requestAnimationFrame(flash);else silence();
+  }
+  flash();
+ }catch{el("edit").textContent="Audio playback is unavailable here. The diagrams still work."}
+};
+const [total,fitting,distinct]=census();
+el("census").textContent="We tried all "+total+" ways to choose four sites. Exactly "+fitting+" match every peak. Counting shifts and mirror images as the same leaves "+distinct+" distinct answers, A and B.";
+paint();
+</script>
+</body>
+</html>

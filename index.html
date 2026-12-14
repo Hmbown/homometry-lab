@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Homometry Lab · The switch experiment</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--cream:#fffbee;--hint:#b5c8d0;--line:#314755;--mint:#79f3d4;--gold:#ffda76;--red:#ff977d}
+body{margin:0;background:#091923;color:var(--cream);font:17px/1.5 system-ui,sans-serif}
+main{max-width:1000px;margin:auto;padding:22px clamp(17px,4vw,40px) 54px}
+header,nav,.row,.controls{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header,.controls{justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:16px}
+header strong{letter-spacing:-.04em;font-size:21px}
+header strong::before{content:'●  ●  ●';color:var(--mint);font-size:13px;letter-spacing:3px;vertical-align:3px;margin-right:12px}
+h1,h2{font:normal clamp(35px,5.4vw,62px)/1.09 Georgia,serif;letter-spacing:-.035em;margin:30px 0 12px}
+h2{font-size:30px}
+p{max-width:750px;margin:12px 0 22px;color:var(--hint)}
+button,select{font:inherit;background:none;color:inherit;cursor:pointer;border:1px solid #557180;padding:8px 13px;border-radius:8px}
+select{background:#102832}
+button:hover,select:hover{border-color:var(--mint)}
+button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
+button[role=switch]{display:inline-flex;align-items:center;gap:8px;font-variant-numeric:tabular-nums}
+button[role=switch]::before{content:'';display:block;width:37px;height:20px;border:1px solid var(--hint);border-radius:20px;background:radial-gradient(circle at 10px 50%,var(--hint) 0 6px,transparent 7px)}
+button[aria-checked=true]::before{border-color:var(--mint);background:radial-gradient(circle at 25px 50%,var(--mint) 0 6px,transparent 7px)}
+#board{width:100%;display:block;overflow:visible;margin:13px 0}
+#out{border-block:1px solid var(--line);padding:17px 0;color:var(--mint);font-weight:600}
+#distances{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+#distances button{padding:6px 11px;min-width:42px;font:16px/1.55 ui-monospace,monospace}
+#distances [aria-pressed=true]{background:var(--gold);color:#091923;border-color:var(--gold)}
+a{color:var(--mint);text-underline-offset:4px}
+small{color:var(--hint)}
+#note{color:var(--gold);margin:16px 0 36px}
+nav{border-top:1px solid var(--line);padding-top:22px}
+@media(max-width:620px){body{font-size:16px}.row{gap:7px}button{padding:8px 11px}.controls{align-items:start;flex-direction:column}}
+</style>
+<main>
+<header><strong>Homometry Lab</strong><button id="language" lang="zh-Hans">简体中文</button></header>
+<h1 id="title"></h1>
+<p id="intro"></p>
+<div class="controls">
+<div id="switches" class="row"></div>
+<label><span id="size"></span> <select id="depth"></select></label>
+</div>
+<svg id="board" role="img" viewBox="0 0 940 285"></svg>
+<div role="status" id="out"></div>
+<h2 id="subtitle"></h2>
+<small id="explain"></small>
+<div id="distances"></div>
+<p id="note" aria-live="polite"></p>
+<nav id="links"></nav>
+</main>
+<script id="math">
+// Each switch reflects a factor. The last factor is fixed to exclude
+// reflecting the entire drawing. A running sum applies the block of ones.
+function support(bits, word) {
+  let a=1, p=3, h=[1];
+  for (let j=0;j<=bits;j++) {
+    const shift=word & (1<<j) ? p-a : a;
+    const next=Array(h.length+p).fill(0);
+    h.forEach((n,k)=>{next[k]+=n; next[k+shift]-=n; next[k+p]+=n;});
+    h=next;
+    if(j<bits) [a,p]=[p,2*p+a];
+  }
+  let sum=0;
+  const row=[];
+  for(let k=0;k<h.length+p-1;k++){
+    sum+=(h[k]||0)-(h[k-p]||0);
+    if(sum===1)row.push(k);
+    else if(sum!==0)throw Error('Invalid coefficient');
+  }
+  return row;
+}
+function pairs(row) {
+  const table=new Map();
+  for(let i=0;i<row.length;i++)for(let j=i+1;j<row.length;j++){
+    const d=row[j]-row[i];
+    if(!table.has(d))table.set(d,[]);
+    table.get(d).push([row[i],row[j]]);
+  }
+  return table;
+}
+</script>
+<script>
+const el=id=>document.getElementById(id);
+let bits=1, word=1, gap=1, zh=location.hash==='#zh';
+const tr=(en,cn)=>zh?cn:en;
+function setup(){
+  document.documentElement.lang=tr('en','zh-Hans');
+  el('language').lang=tr('zh-Hans','en');
+  el('language').textContent=tr('简体中文','English');
+  el('title').textContent=tr('Can you tell which dots moved?','你能看出哪些点移动了吗？');
+  el('intro').textContent=tr('Flip a switch and watch the lower row. Each switch moves a group of dots. Can you find a distance that appears more often in one row than the other?','拨动开关，看看下排的点怎么移动。你能找到一种距离，在两排中出现的次数不同吗？');
+  el('subtitle').textContent=tr('Pick a distance','选一个距离');
+  el('explain').textContent=tr('Choose a gap in steps. The gold arcs mark every pair that far apart.','下方数字表示相隔几格。金色弧线会标出所有符合条件的点对。');
+  el('size').textContent=tr('Dots per row','每排点数');
+  el('depth').replaceChildren(...[1,2,3,4].map(n=>new Option(String(support(n,0).length),n,false,n===bits)));
+  el('switches').replaceChildren();
+  for(let i=0;i<bits;i++){
+    const b=document.createElement('button');
+    b.setAttribute('role','switch');
+    b.textContent=tr('Switch ','开关 ')+(i+1);
+    b.onclick=()=>{word^=1<<i;paint();};
+    el('switches').append(b);
+  }
+  const all=[...pairs(support(bits,0)).keys()].sort((a,b)=>a-b);
+  el('distances').replaceChildren(...all.map(d=>{
+    const b=document.createElement('button'); b.textContent=d;
+    b.onclick=()=>{gap=d;paint();};return b;
+  }));
+  el('links').replaceChildren();
+  for(const [en,cn,url] of [
+    ['Play the chords','听和弦','results/2026-12-13-pell-crystal/index.html'],
+    ['Count triangles','数三角形','results/2026-12-13-pell-match/circles.html'],
+    ['Try 42 positions','探索 42 个位置','results/2026-12-12-third-arrangement/explore.html'],
+    ['Explore 128 arrangements','探索 128 种排列','results/2026-12-12-minimum-measurements/explore.html'],
+    ['Watch the film','观看影片','films/homometry-'+tr('en','zh')+'-1080.mp4']
+  ]){
+    const a=document.createElement('a');a.href=url;a.textContent=tr(en,cn);el('links').append(a);
+  }
+  paint();
+}
+function paint(){
+  const rows=[support(bits,0),support(bits,word)], tables=rows.map(pairs);
+  const [a,b]=tables;
+  if(a.size!==b.size||[...a].some(([d,v])=>b.get(d)?.length!==v.length))throw Error('Unequal distance lists');
+  [...el('switches').children].forEach((s,i)=>s.setAttribute('aria-checked',String(Boolean(word & 1<<i))));
+  for(const node of el('distances').children)node.setAttribute('aria-pressed',String(Number(node.textContent)===gap));
+  const n=rows[0].length, k=n*(n-1)/2, m=1<<bits, matches=a.get(gap).length;
+  const board=el('board'), mobile=board.clientWidth<600, width=mobile?550:940;
+  board.setAttribute('viewBox','0 0 '+width+' 305');
+  const span=rows[0].at(-1), x=i=>20+(width-40)*i/span, r=Math.min(10,(width-40)/span*.4);
+  const label=(x,y,s,size=19,color='#c1d1db',anchor='start')=>'<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'" fill="'+color+'" font-size="'+size+'">'+s+'</text>';
+  let picture='';
+  rows.forEach((row,j)=>{
+    const y=106+148*j;
+    const col=j?'#79f3d4':'#ff977d';
+    picture+=label(12,y-80,j?tr('Your arrangement','你的排列'):tr('Original','原始排列'),mobile?21:18,col);
+    picture+='<path d="M20 '+y+'h'+(width-40)+'" stroke="#526f80" stroke-width="2"/>';
+    for(const [l,h] of tables[j].get(gap)){
+      const arc=Math.min(93,26+gap*(width-40)/span*.41);
+      picture+='<path d="M'+x(l)+' '+y+' Q'+x((l+h)/2)+' '+(y-arc)+' '+x(h)+' '+y+'" fill="none" stroke="#ffda76" stroke-width="2.7"/>';
+    }
+    for(let p=0;p<=span;p++){
+      const active=row.includes(p);
+      const fill=active?(rows[1-j].includes(p)?'#fffbee':col):'#476575';
+      picture+='<circle cx="'+x(p)+'" cy="'+y+'" r="'+(active?r:Math.min(2.8,r*.3))+'" fill="'+fill+'"/>';
+      if(bits===1 || (bits===2&&active&&!mobile))picture+=label(x(p),y+34,p,mobile?18:16,active?fill:'#829aa7','middle');
+    }
+  });
+  board.innerHTML=picture;
+  board.setAttribute('aria-label',rows.map(row=>row.join(', ')).join(' / '));
+  el('out').textContent=tr('Arrangement '+(word+1)+' of '+m+' · All '+k+' pair distances match'+(word?'':'. You’re back at the original.'),'第 '+(word+1)+' 种，共 '+m+' 种。全部 '+k+' 对距离都吻合。'+(word?'':'已回到原始排列。'));
+  el('note').textContent=tr('At a distance of '+gap+', each row has '+matches+(matches===1?' pair.':' pairs.'),'两排各有 '+matches+' 对点相距 '+gap+' 格。');
+}
+el('language').onclick=()=>{zh=!zh;setup();};
+el('depth').onchange=e=>{bits=Number(e.target.value);word=1;gap=1;setup();};
+setup();
+</script>
+</html>

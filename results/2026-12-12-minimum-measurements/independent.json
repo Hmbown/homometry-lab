@@ -1,0 +1,10 @@
+{
+  "circle": {
+    "patterns": 1183780,
+    "max_distinct_prefix": 26
+  },
+  "line": {
+    "patterns": 3549456,
+    "max_distinct_prefix": 22
+  }
+}

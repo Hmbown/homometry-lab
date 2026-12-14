@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Four circles, two clues</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#122e39;--paper:#faf7ee;--red:#b93d1c;--blue:#006d66;--hair:#c9cec3}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.48 system-ui,sans-serif}
+main{width:min(1120px,93vw);margin:auto;padding:clamp(20px,4vw,54px) 0}
+header,footer,.status,.clues{display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1{font:normal clamp(36px,6.7vw,86px)/1.04 Georgia,serif;margin:20px 0 14px;letter-spacing:-.05em}
+p{margin:0 0 1em;max-width:780px}
+.small,label{font:600 12px/1.35 ui-monospace,monospace;letter-spacing:.09em;text-transform:uppercase}
+button,select{font:600 15px/1.4 system-ui;cursor:pointer;border:1px solid var(--ink);border-radius:7px;padding:11px 17px;color:var(--ink);background:transparent}
+button:hover,select:hover{box-shadow:0 0 0 2px var(--ink)}
+button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #d07600;outline-offset:4px}
+button[aria-pressed=true]{background:var(--ink);color:white}
+#board{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:20px 0}
+article{padding:12px 12px 16px;border:1px solid var(--hair);border-radius:12px;background:#fffefa}
+article.hit{border:2px solid var(--blue);padding:11px 11px 15px;background:#edf8f0}
+article.out{background:#f0efe9;color:#5a676b}
+.out svg{opacity:.38}
+svg{display:block;width:100%}
+.head{display:flex;justify-content:space-between;align-items:center}
+.letter{font:28px Georgia,serif}
+.hit .small{color:var(--blue)}.out .small{text-decoration:line-through}
+.reading{min-height:25px;text-align:center;font-size:15px}
+.isolate{display:block;margin:4px auto 8px;font-size:13px;padding:5px 9px}.reading span{display:inline-block;margin:0 6px}
+.reading .yes{color:var(--blue);font-weight:bold}.reading .no{color:var(--red)}
+.status{border-top:1px solid var(--hair);padding-top:17px;align-items:baseline}
+#left{font:bold 22px Georgia,serif;white-space:nowrap}
+.clues{justify-content:flex-start;flex-wrap:wrap}
+.clues button{flex:auto}
+#again{padding:6px 10px}
+#hint{margin:12px 0;font-size:15px}
+summary{cursor:pointer;font-weight:600}
+details{padding:16px 0;border-top:1px solid var(--hair);font-size:15px}
+details p{margin:10px 0}#bars{display:flex;height:110px;align-items:flex-end;gap:3px;margin:16px 0 26px}
+.bar{flex:1;text-align:center;font:12px ui-monospace,monospace;position:relative;background:#7eb7ab}
+.bar b,.bar i{left:0;width:100%;position:absolute;font-style:normal}
+.bar b{top:-16px}.bar i{bottom:-17px}
+footer{margin-top:8px;color:#52646b;font-size:13px}
+@media(max-width:720px){#board{grid-template-columns:repeat(2,1fr);gap:7px;margin:12px 0}article{padding:7px}article.hit{padding:6px}.reading,.small{font-size:11px}.isolate{display:block;margin:4px auto 8px;font-size:13px;padding:5px 9px}.reading span{margin:0 3px}.letter{font-size:20px}.status{display:block}body{font-size:15px}.clues button{padding:9px 5px;font-size:13px}footer{display:block}.bar{font-size:9px}#hint{font-size:14px}.head .small{font-size:10px}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="small">The circle puzzle &nbsp; / &nbsp; 01</div><button id="again">New mystery ↻</button></header>
+<h1>Four circles, two clues.</h1>
+<p>I've picked one of these circles. Each has 17 dark dots in 47 spots. Even if I told you every distance between pairs of dots, all four would fit. Can you narrow it down?</p>
+<div class="clues">
+<button aria-pressed="false" id="two">Count triples · 2 steps</button>
+<button aria-pressed="false" id="seven">Count triples · 7 steps</button>
+</div>
+<div id="hint">A triple is three dark dots in a row around the circle, equally spaced. One step moves to the next spot, empty or filled. Try either clue.</div>
+<section id="board" aria-label="Candidate circles"></section>
+<section class="status" aria-live="polite"><div id="left"></div><p id="message"></p></section>
+<details>
+<summary>How can every distance match?</summary>
+<p>Pick any two dark dots and count the steps along the shorter arc between them. Do this for all 136 pairs. Each of the four circles gives exactly this chart.</p>
+<div id="bars" role="img" aria-label="Number of dot pairs at each distance"></div>
+<p>Bottom numbers are distances. Top numbers count pairs. We know how often each gap occurs, but we’ve lost which gaps share a dot. Triples give us some of that information back.</p>
+</details>
+<details>
+<summary>What happened with four million circles?</summary>
+<p>We used the same idea on 4,194,304 much larger arrangements. We picked two shapes made of three dots. Each time a shape fits, we count it. A shape can slide around the circle or flip over.</p>
+<p>The first count still left many ties. The second split every one of them. We checked all 4,194,304 answers. We're still trying to find a rule that works for any size in this family.</p>
+</details>
+<footer><span>These four circles come from the project’s depth 3 example.</span> <span>Rotating or flipping a circle keeps its counts.</span></footer>
+</main>
+<script>
+const sets=[
+[0,4,5,10,13,15,16,24,28,29,31,35,36,37,40,42,43],
+[0,1,5,10,11,13,16,24,25,29,31,32,36,37,38,40,43],
+[0,3,5,6,11,15,16,24,27,29,30,31,35,36,38,42,43],
+[0,1,3,6,11,12,16,24,25,27,30,31,32,36,38,39,43]];
+const el=id=>document.getElementById(id);
+const triples=(s,k)=>s.map(x=>[x,(x+k)%47,(x+2*k)%47]).filter(t=>t.every(x=>s.includes(x)));
+const pairCounts=s=>Array.from({length:23},(_,j)=>s.filter(x=>s.includes((x+j+1)%47)).length);
+const pairs=pairCounts(sets[0]);
+if(!sets.every(s=>String(pairCounts(s))===String(pairs)))throw Error("Different pair counts");
+el('bars').innerHTML=pairs.map((v,j)=>'<div class="bar" style="height:'+v*9+'%"><b>'+v+'</b><i>'+(j+1)+'</i></div>').join('');
+el('bars').setAttribute('aria-label',pairs.map((v,j)=>v+' pairs at distance '+(j+1)).join(', '));
+let target=2,active=[],current=0;
+const steps=[2,7], ids=['two','seven'],letters="ABCD";
+function xy(i,r=92){
+ const angle=2*Math.PI*i/47-Math.PI/2;
+ return [110+r*Math.cos(angle),110+r*Math.sin(angle)];
+}
+function circle(s,which=-1){
+ const all=current?triples(s,current):[];
+ const hits=which<0?all:[all[which]];
+ const nodes=new Set(hits.flat());
+ const strokes=hits.map(t=>{
+  const [a,b,c]=t.map(i=>xy(i));
+  const mid=xy(t[1], current===2?72:46);
+  return '<polyline points="'+[a,b,c].join(' ')+'" fill="none" stroke="#cf4823" stroke-width="3"/><path d="M'+a+' Q'+mid+' '+c+'" fill="none" stroke="#cf4823" stroke-width="1.7"/>';
+ }).join('');
+ const dots=Array.from({length:47},(_,i)=>{
+   const [x,y]=xy(i);
+   return '<circle cx="'+x+'" cy="'+y+'" r="'+(nodes.has(i)?5.3:s.includes(i)?4.5:1.9)+'" fill="'+(nodes.has(i)?'#c6401d':s.includes(i)?'#122e39':'#bfc7c6')+'"/>';
+ }).join('');
+ return '<svg viewBox="0 0 220 220" role="img" aria-label="Dark dots at '+s.join(', ')+'. '+(current?hits.length+' matching triples.':'')+'"><circle cx="110" cy="110" r="92" stroke="#e1e5e1" fill="none"/>'+strokes+dots+'</svg>';
+}
+function render(){
+ let left=0;
+ const answer=k=>triples(sets[target],k).length;
+ steps.forEach((k,i)=>{
+  const on=active.includes(k),btn=el(ids[i]);
+  btn.setAttribute('aria-pressed',String(on));
+  btn.textContent=on?k+' steps · '+answer(k)+' found':'Count triples · '+k+' steps';
+ });
+ el('board').innerHTML=sets.map((s,i)=>{
+  const pass=active.every(k=>triples(s,k).length===answer(k));
+  if(pass)left++;
+  const solved=pass&&active.length===2;
+  const counts=steps.filter(k=>active.includes(k)).map(k=>{
+    const n=triples(s,k).length,yes=n===answer(k);
+    return '<span class="'+(yes?'yes':'no')+'">'+k+' steps: '+n+(yes?' ✓':' ×')+'</span>';
+  }).join('');
+  const inspect=current===7?'<button class="isolate" data-choice="'+i+'" aria-label="Show each triple on circle '+letters[i]+'">See one at a time</button>':'';
+  return '<article class="'+(solved?'hit':pass?'':'out')+'"><div class="head"><span class="letter">'+letters[i]+'</span><span class="small">'+(solved?'Found it':pass?'Possible':'Ruled out')+'</span></div>'+circle(s)+'<div class="reading">'+(counts||'17 dots')+'</div>'+inspect+'</article>';
+ }).join('');
+ document.querySelectorAll('.isolate').forEach(btn=>{
+   const s=sets[Number(btn.dataset.choice)],total=triples(s,current).length;
+   let which=-1;
+   btn.onclick=()=>{
+     which=which===total-1?-1:which+1;
+     btn.closest('article').querySelector('svg').outerHTML=circle(s,which);
+     btn.textContent=which<0?'See one at a time':(which+1)+' of '+total+(which===total-1?' · Show all':' · Next →');
+   };
+ });
+ el('left').textContent=left===1?'Circle '+letters[target]+' wins.':left+' circles left';
+ el('message').textContent=left===4?'Start with a clue above.':left===2?'Two circles match that count. Try the other clue to see which one also matches it.':'Only '+letters[target]+' fits both clues. The two counts work together because they rule out different circles.';
+ el('hint').textContent=current?'Orange marks groups of three with '+current+' steps between dots. The button shows the mystery circle’s count. Tap it again to remove the clue.':'A triple is three dark dots with equal gaps. For example, start on a dot, move two spots, then two more. If you land on a dark dot both times, that’s one triple.';
+}
+steps.forEach((k,i)=>el(ids[i]).onclick=()=>{
+ if(active.includes(k))active=active.filter(j=>j!==k);else active.push(k);
+ current=active.at(-1)||0;render();
+});
+el('again').onclick=()=>{target=(target+1+Math.floor(Math.random()*3))%4;active=[];current=0;render()};
+render();
+</script>
+</body>
+</html>

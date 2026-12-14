@@ -1,0 +1,144 @@
+1
+00:00:00,000 --> 00:00:07,000
+Can the same six sticks connect four dots
+in two different ways?
+
+2
+00:00:07,000 --> 00:00:14,000
+These drawings are homometric because
+each length occurs equally often in both.
+
+3
+00:00:14,000 --> 00:00:21,000
+Blue and pink cross in one drawing
+and share a dot in the other.
+
+4
+00:00:21,000 --> 00:00:29,000
+Put the drawings on clocks and count
+the five steps along each pink arc.
+
+5
+00:00:29,000 --> 00:00:37,000
+Imagine a drummer playing a beat
+whenever the hand passes a dot.
+
+6
+00:00:37,000 --> 00:00:43,000
+Listen to how the rhythm changes
+when the last two hits move.
+
+7
+00:00:43,000 --> 00:00:52,000
+The pink gap still lasts five steps,
+right up to the first hit of the next loop.
+
+8
+00:00:52,000 --> 00:01:01,000
+A crystal repeats a pattern of atoms in
+space the way a rhythm repeats in time.
+
+9
+00:01:01,000 --> 00:01:10,000
+When X-rays shine through a crystal,
+each atom scatters waves toward a detector.
+
+10
+00:01:10,000 --> 00:01:20,000
+Here the waves from two atoms arrive
+in step and make the spot brighter.
+
+11
+00:01:20,000 --> 00:01:30,000
+Move one atom a step and each crest
+meets a trough, so the spot goes dark.
+
+12
+00:01:30,000 --> 00:01:39,000
+Move both atoms together and it stays
+dark because the gap hasn’t changed.
+
+13
+00:01:39,000 --> 00:01:48,000
+With all four atoms back, each of the six
+gaps affects how bright the spot is.
+
+14
+00:01:48,000 --> 00:01:57,000
+Every gap occurs just as often in both rows,
+so even a perfect detector can’t tell them apart.
+
+15
+00:01:57,000 --> 00:02:06,000
+Now give each position a piano key
+and listen to the two arrangements.
+
+16
+00:02:06,000 --> 00:02:15,000
+Both chords have the same six intervals
+if you count the shorter way around.
+
+17
+00:02:15,000 --> 00:02:23,000
+Three lines that touch four notes on the left
+form a triangle on the right.
+
+18
+00:02:23,000 --> 00:02:33,000
+Lift your finger off D-flat in the second
+chord and you’re left with C minor.
+
+19
+00:02:33,000 --> 00:02:40,000
+We can tell the drawings apart by counting
+how often this particular triangle appears.
+
+20
+00:02:40,000 --> 00:02:47,000
+Now try seven dots on a line. One switch
+moves both colored dots at once.
+
+21
+00:02:47,000 --> 00:02:54,000
+Different neighbors are one step apart,
+yet all 21 distances still match.
+
+22
+00:02:54,000 --> 00:03:02,000
+With 17 dots we can add a second switch.
+Now each setting splits into two.
+
+23
+00:03:02,000 --> 00:03:11,000
+These four circles share a distance list.
+Watch where the narrow triangle fits.
+
+24
+00:03:11,000 --> 00:03:18,000
+The first count can’t tell B from C because
+each contains exactly one copy.
+
+25
+00:03:18,000 --> 00:03:26,000
+Try a wider triangle and count every set
+of three dots that it lands on.
+
+26
+00:03:26,000 --> 00:03:34,000
+Now B has two matches and C has three.
+Each circle has its own pair of counts.
+
+27
+00:03:34,000 --> 00:03:42,000
+Each switch doubles the number of ways
+to arrange dots with the same distance list.
+
+28
+00:03:42,000 --> 00:03:51,000
+We chose two new triangles for this set.
+See how the first gives the same count twice.
+
+29
+00:03:51,000 --> 00:04:00,000
+The second count broke every tie, so the two
+numbers tell you which one you picked.
